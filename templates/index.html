@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>CipherVault — Your Files. Your Security. Your Control.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="landing-body">
+  <canvas id="cyber-canvas" aria-hidden="true"></canvas>
+
+  <div class="landing-wrapper">
+    <nav class="landing-nav">
+      <div class="landing-nav-inner">
+        <a href="{{ url_for('landing') }}" class="brand-link">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="CipherVault Logo" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-name">CipherVault</span>
+            <span class="brand-tag">File Protection</span>
+          </div>
+        </a>
+
+        <div class="landing-nav-links">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#tech-stack">Technology</a>
+          <a href="{{ url_for('auth_page') }}">Operator Sign In</a>
+        </div>
+
+        <div class="action-row" style="margin-top: 0;">
+          <a href="{{ url_for('dashboard_page') }}" class="btn btn-primary btn-sm">Launch Console</a>
+        </div>
+      </div>
+    </nav>
+
+    <section class="landing-section hero-section">
+      <div class="hero-pill">
+        <span class="pulse-dot"></span>
+        <span>AES-256-GCM • RSA-PSS • SHA-256 • Sealed Key Vault</span>
+      </div>
+
+      <h1 class="hero-title">
+        Your Files. Your Security. <span>Your Control.</span>
+      </h1>
+
+      <p class="hero-desc">
+        CipherVault is a unified file protection platform built on authenticated symmetric encryption,
+        asymmetric digital signatures, cryptographic hash verification, and master-key sealed vault storage.
+      </p>
+
+      <div class="hero-actions">
+        <a href="{{ url_for('dashboard_page') }}" class="btn btn-primary">
+          <span>Get Started</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="#features" class="btn btn-secondary">
+          <span>Explore Features</span>
+        </a>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="hero-metric-box">
+          <strong>AES-256-GCM</strong>
+          <span>Authenticated Encryption</span>
+        </div>
+        <div class="hero-metric-box">
+          <strong>RSA-2048+</strong>
+          <span>PSS Digital Signatures</span>
+        </div>
+        <div class="hero-metric-box">
+          <strong>SHA-256</strong>
+          <span>Constant-Time Integrity</span>
+        </div>
+        <div class="hero-metric-box">
+          <strong>bcrypt</strong>
+          <span>Salted Operator Auth</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="landing-section">
+      <div class="section-header">
+        <h2>Core Cryptographic Capabilities</h2>
+        <p>Every module enforces strict authentication, tamper detection, and zero plaintext key exposure.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card feature-card">
+          <div class="card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>1. AES-256 Encryption</h3>
+          <p class="card-subtitle">
+            Encrypt any file with 256-bit AES in Galois/Counter Mode (GCM). Header metadata and ciphertext are authenticated via 128-bit tags so wrong keys or modified bytes are immediately rejected.
+          </p>
+          <div><a href="{{ url_for('encryption_page') }}" class="badge badge-cyan">Open AES Vault →</a></div>
+        </article>
+
+        <article class="card feature-card">
+          <div class="card-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>2. RSA Digital Signatures</h3>
+          <p class="card-subtitle">
+            Generate RSA-2048/3072/4096 key pairs, sign files using RSA-PSS with SHA-256, export portable .sig proof files, and verify authenticity using only public keys.
+          </p>
+          <div><a href="{{ url_for('rsa_page') }}" class="badge badge-blue">Open RSA Studio →</a></div>
+        </article>
+
+        <article class="card feature-card">
+          <div class="card-icon green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+          </div>
+          <h3>3. SHA-256 Integrity Verification</h3>
+          <p class="card-subtitle">
+            Stream-compute 256-bit cryptographic digests for files, download verification reports, and validate file integrity with constant-time digest matching.
+          </p>
+          <div><a href="{{ url_for('integrity_page') }}" class="badge badge-green">Verify Integrity →</a></div>
+        </article>
+
+        <article class="card feature-card">
+          <div class="card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          </div>
+          <h3>4. Secure Key Vault</h3>
+          <p class="card-subtitle">
+            Every AES secret key and RSA private key is sealed at rest inside SQLite using AES-256-GCM master-key wrapping. Only safe fingerprints, Key IDs, and public keys are surfaced.
+          </p>
+          <div><a href="{{ url_for('key_vault_page') }}" class="badge badge-cyan">Inspect Key Vault →</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="landing-section">
+      <div class="section-header">
+        <h2>How CipherVault Protects Your Data</h2>
+        <p>A streamlined three-stage cryptographic pipeline from upload to audit log.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-badge">1</div>
+          <h3>Upload &amp; Validate</h3>
+          <p class="card-subtitle">
+            Files are sanitized with strict filename checks, bounded by upload limits, and processed in isolated temporary storage with automatic cleanup.
+          </p>
+        </div>
+        <div class="card">
+          <div class="step-badge">2</div>
+          <h3>Encrypt, Sign &amp; Seal Keys</h3>
+          <p class="card-subtitle">
+            PyCryptodome executes AES-256-GCM encryption, RSA-PSS signing, or SHA-256 hashing while wrapping all private key material under the Vault Master Key.
+          </p>
+        </div>
+        <div class="card">
+          <div class="step-badge">3</div>
+          <h3>Verify &amp; Audit</h3>
+          <p class="card-subtitle">
+            Download protected artifacts, verify signatures or digests anytime, and inspect every security event in the persistent SQLite Activity History.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tech-stack" class="landing-section">
+      <div class="section-header">
+        <h2>Security &amp; Engineering Stack</h2>
+        <p>Built on proven cryptographic primitives and lightweight, auditable architecture.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="tech-pill">
+          <span class="badge badge-cyan">PY</span>
+          <div><strong>Python Flask</strong><span>REST API &amp; CSRF Protection</span></div>
+        </div>
+        <div class="tech-pill">
+          <span class="badge badge-blue">CRYPTO</span>
+          <div><strong>PyCryptodome</strong><span>AES-256-GCM &amp; RSA-PSS</span></div>
+        </div>
+        <div class="tech-pill">
+          <span class="badge badge-green">DB</span>
+          <div><strong>SQLite + WAL</strong><span>Wrapped Vault &amp; Audit Trail</span></div>
+        </div>
+        <div class="tech-pill">
+          <span class="badge badge-amber">AUTH</span>
+          <div><strong>bcrypt</strong><span>Salted Credential Hashing</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <p>CipherVault Security Platform &bull; AES-256-GCM &bull; RSA-2048+ &bull; SHA-256 &bull; Built for Secure File Protection</p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+</body>
+</html>

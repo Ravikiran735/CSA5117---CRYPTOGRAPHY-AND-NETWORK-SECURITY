@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}SHA-256 Integrity{% endblock %}
+{% block page_title %}SHA-256 File Integrity Verification{% endblock %}
+{% block page_subtitle %}Generate cryptographic digests and detect single-bit file modifications{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <!-- Generate SHA-256 Hash -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title-wrap">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+        </div>
+        <div>
+          <h2 class="card-title">Generate SHA-256 Hash</h2>
+          <p class="card-subtitle">Compute complete 64-character hexadecimal digest</p>
+        </div>
+      </div>
+      <span class="badge badge-cyan">SHA-256</span>
+    </div>
+
+    <form id="hash-generate-form">
+      <div id="hash-gen-dropzone" class="dropzone" tabindex="0">
+        <input id="hash-gen-input" type="file" name="file" class="hidden" />
+        <div class="dropzone-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <p class="dropzone-title">Drag &amp; drop a file to hash</p>
+        <p class="dropzone-hint">Supports any file format up to {{ max_upload_mb }} MB</p>
+        <button id="hash-gen-browse" type="button" class="btn btn-secondary btn-sm">Browse File</button>
+
+        <div id="hash-gen-pill" class="file-pill hidden">
+          <div class="file-pill-meta">
+            <span id="hash-gen-name" class="file-pill-name"></span>
+            <span id="hash-gen-size" class="file-pill-size"></span>
+          </div>
+          <span class="badge badge-cyan">Ready</span>
+        </div>
+      </div>
+
+      <button id="hash-gen-btn" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 16px;">
+        Generate SHA-256 Hash
+      </button>
+    </form>
+
+    <div id="hash-gen-result" class="result-box hidden"></div>
+  </section>
+
+  <!-- Verify SHA-256 Integrity -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title-wrap">
+        <div class="card-icon green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        </div>
+        <div>
+          <h2 class="card-title">Verify File Integrity</h2>
+          <p class="card-subtitle">Compare file digest against expected SHA-256 hash</p>
+        </div>
+      </div>
+      <span class="badge badge-green">Constant-Time</span>
+    </div>
+
+    <form id="hash-verify-form">
+      <div id="hash-ver-dropzone" class="dropzone" tabindex="0">
+        <input id="hash-ver-input" type="file" name="file" class="hidden" />
+        <div class="dropzone-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <p class="dropzone-title">Drag &amp; drop file to verify</p>
+        <p class="dropzone-hint">Upload the file you want to validate</p>
+        <button id="hash-ver-browse" type="button" class="btn btn-secondary btn-sm">Browse File</button>
+
+        <div id="hash-ver-pill" class="file-pill hidden">
+          <div class="file-pill-meta">
+            <span id="hash-ver-name" class="file-pill-name"></span>
+            <span id="hash-ver-size" class="file-pill-size"></span>
+          </div>
+          <span class="badge badge-green">Target</span>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 16px;">
+        <label for="expected-hash-input" class="form-label">Original / Expected SHA-256 Hash</label>
+        <input id="expected-hash-input" type="text" name="expected_hash" class="input mono" placeholder="Enter 64-character SHA-256 hex digest..." required />
+      </div>
+
+      <button id="hash-ver-btn" type="submit" class="btn btn-primary" style="width: 100%;">
+        Verify Integrity
+      </button>
+    </form>
+
+    <div id="hash-ver-result" class="result-box hidden"></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/integrity.js') }}"></script>
+{% endblock %}

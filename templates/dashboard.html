@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Security Operations Dashboard{% endblock %}
+{% block page_subtitle %}Real-time cryptographic telemetry from SQLite vault and audit records{% endblock %}
+
+{% block content %}
+<section class="grid-4" style="margin-bottom: 24px;">
+  <div class="stat-card">
+    <div class="stat-top">
+      <span>Encrypted Files</span>
+      <span class="badge badge-cyan">AES-256</span>
+    </div>
+    <div class="stat-value" id="stat-encrypted">{{ initial_stats.total_encrypted_files }}</div>
+    <div class="stat-foot"><span id="stat-decrypted">{{ initial_stats.total_decrypted_files }}</span> successful decryptions</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span>Stored Vault Keys</span>
+      <span class="badge badge-blue">Sealed</span>
+    </div>
+    <div class="stat-value" id="stat-keys">{{ initial_stats.total_stored_keys }}</div>
+    <div class="stat-foot">
+      <span id="stat-aes-keys">{{ initial_stats.total_aes_keys }}</span> AES &bull;
+      <span id="stat-rsa-keys">{{ initial_stats.total_rsa_keys }}</span> RSA
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span>Signatures Created</span>
+      <span class="badge badge-blue">RSA-PSS</span>
+    </div>
+    <div class="stat-value" id="stat-signatures">{{ initial_stats.total_signatures }}</div>
+    <div class="stat-foot">SHA-256 padded asymmetric proofs</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span>Integrity Checks</span>
+      <span class="badge badge-green">SHA-256</span>
+    </div>
+    <div class="stat-value" id="stat-integrity">{{ initial_stats.total_integrity_checks }}</div>
+    <div class="stat-foot">Hashes generated &amp; verified</div>
+  </div>
+</section>
+
+<section class="grid-2" style="margin-bottom: 24px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title-wrap">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <h2 class="card-title">Quick Cryptographic Actions</h2>
+          <p class="card-subtitle">Jump directly into any file protection workflow</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap: 12px;">
+      <a href="{{ url_for('encryption_page') }}" class="btn btn-primary" style="justify-content: flex-start;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Encrypt / Decrypt File</span>
+      </a>
+      <a href="{{ url_for('rsa_page') }}" class="btn btn-secondary" style="justify-content: flex-start;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Sign / Verify with RSA</span>
+      </a>
+      <a href="{{ url_for('integrity_page') }}" class="btn btn-secondary" style="justify-content: flex-start;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 15 2 2 4-4"/><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+        <span>Check SHA-256 Hash</span>
+      </a>
+      <a href="{{ url_for('key_vault_page') }}" class="btn btn-secondary" style="justify-content: flex-start;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777z"/></svg>
+        <span>Manage Key Vault</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title-wrap">
+        <div class="card-icon green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <h2 class="card-title">Security Posture Overview</h2>
+          <p class="card-subtitle">Active defensive controls enforced by the backend</p>
+        </div>
+      </div>
+      <span class="badge badge-green">Protected</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 11px; font-size: 0.87rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+        <span>Symmetric Cipher</span>
+        <span class="badge badge-cyan">AES-256-GCM (AAD + 128-bit Tag)</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+        <span>Key Vault Sealing</span>
+        <span class="badge badge-green">Master-Key Wrapped in SQLite</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+        <span>Signature Standard</span>
+        <span class="badge badge-blue">RSA-2048+ PSS / SHA-256</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span>Upload &amp; Request Guard</span>
+        <span class="badge badge-cyan">CSRF • {{ max_upload_mb }} MB Limit • Path Check</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div class="card-title-wrap">
+      <div class="card-icon blue">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div>
+        <h2 class="card-title">Recent Security Activity</h2>
+        <p class="card-subtitle">Latest cryptographic events recorded in SQLite</p>
+      </div>
+    </div>
+    <a href="{{ url_for('activity_page') }}" class="btn btn-secondary btn-sm">View Full History</a>
+  </div>
+
+  {% if initial_stats.recent_activity %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Operation</th>
+          <th>Target</th>
+          <th>Key ID</th>
+          <th>Status</th>
+          <th>Timestamp (UTC)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in initial_stats.recent_activity %}
+        <tr>
+          <td style="color: var(--text-primary); font-weight: 500;">{{ item.operation }}</td>
+          <td class="mono" style="font-size: 0.82rem;">{{ item.target_name or '—' }}</td>
+          <td class="mono" style="font-size: 0.82rem; color: var(--accent-cyan);">{{ item.key_id or '—' }}</td>
+          <td>
+            {% if item.status in ['Success', 'Verified'] %}
+              <span class="badge badge-green">{{ item.status }}</span>
+            {% else %}
+              <span class="badge badge-red">{{ item.status }}</span>
+            {% endif %}
+          </td>
+          <td class="mono" style="font-size: 0.8rem;">{{ item.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <p>No cryptographic operations recorded yet. Encrypt a file or generate an RSA key pair to begin.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

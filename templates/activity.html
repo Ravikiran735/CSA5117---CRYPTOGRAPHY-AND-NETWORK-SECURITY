@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Activity History{% endblock %}
+{% block page_title %}Cryptographic Activity History{% endblock %}
+{% block page_subtitle %}Persistent SQLite audit log of encryption, signing, hashing, and vault operations{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="toolbar">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <select id="activity-filter-select" class="select" style="width: auto; min-width: 220px;">
+        <option value="ALL">All Operations</option>
+        <option value="FILE_ENCRYPTED">File Encrypted</option>
+        <option value="FILE_DECRYPTED">File Decrypted</option>
+        <option value="RSA_KEYGEN">RSA Key Pair Generated</option>
+        <option value="SIGNATURE_CREATED">Digital Signature Created</option>
+        <option value="SIGNATURE_VERIFIED">Signature Verified</option>
+        <option value="HASH_GENERATED">SHA-256 Hash Generated</option>
+        <option value="INTEGRITY_CHECKED">File Integrity Checked</option>
+        <option value="KEY_DELETED">Key Deleted</option>
+        <option value="FILE_DELETED">File Deleted</option>
+      </select>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="activity-search-input" type="search" class="input" placeholder="Search file, Key ID, or details..." />
+      </div>
+      <button id="activity-refresh-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Operation</th>
+          <th>Target</th>
+          <th>Key ID</th>
+          <th>Status</th>
+          <th>Details</th>
+          <th>Timestamp (UTC)</th>
+        </tr>
+      </thead>
+      <tbody id="activity-table-body">
+        <tr><td colspan="6" class="empty-state">Loading audit history...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/activity.js') }}"></script>
+{% endblock %}

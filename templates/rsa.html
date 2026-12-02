@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}RSA Digital Signatures{% endblock %}
+{% block page_title %}RSA Digital Signatures &amp; Verification{% endblock %}
+{% block page_subtitle %}Asymmetric RSA-PSS signing with private keys sealed inside the vault{% endblock %}
+
+{% block content %}
+<!-- Key Generation Card -->
+<section class="card" style="margin-bottom: 22px;">
+  <div class="card-header">
+    <div class="card-title-wrap">
+      <div class="card-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777z"/></svg>
+      </div>
+      <div>
+        <h2 class="card-title">Generate RSA Key Pair</h2>
+        <p class="card-subtitle">Private keys remain wrapped in SQLite and are never transmitted to the browser</p>
+      </div>
+    </div>
+    <span class="badge badge-cyan">RSA-2048+</span>
+  </div>
+
+  <form id="rsa-keygen-form" class="grid-3" style="align-items: end;">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="rsa-key-size" class="form-label">Key Strength</label>
+      <select id="rsa-key-size" name="key_size" class="select">
+        <option value="2048" selected>RSA-2048 (Standard High Security)</option>
+        <option value="3072">RSA-3072 (Enhanced)</option>
+        <option value="4096">RSA-4096 (Maximum Strength)</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="rsa-key-label" class="form-label">Key Label (Optional)</label>
+      <input id="rsa-key-label" type="text" name="label" class="input" placeholder="e.g. Release Signing Key" maxlength="100" />
+    </div>
+    <div>
+      <button id="rsa-keygen-btn" type="submit" class="btn btn-primary" style="width: 100%;">
+        Generate RSA Key Pair
+      </button>
+    </div>
+  </form>
+
+  <div id="rsa-keygen-result" class="result-box hidden"></div>
+</section>
+
+<div class="grid-2">
+  <!-- Sign File Card -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title-wrap">
+        <div class="card-icon blue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <div>
+          <h2 class="card-title">Sign File</h2>
+          <p class="card-subtitle">Compute SHA-256 digest and sign with RSA-PSS</p>
+        </div>
+      </div>
+    </div>
+
+    <form id="rsa-sign-form">
+      <div class="form-group">
+        <label for="sign-key-select" class="form-label">Select RSA Key ID</label>
+        <select id="sign-key-select" name="key_id" class="select" required>
+          <option value="">Loading RSA keys...</option>
+        </select>
+      </div>
+
+      <div id="sign-dropzone" class="dropzone" tabindex="0">
+        <input id="sign-file-input" type="file" name="file" class="hidden" />
+        <div class="dropzone-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <p class="dropzone-title">Drop file to sign</p>
+        <p class="dropzone-hint">Creates a portable Base64 &amp; downloadable .sig file</p>
+        <button id="sign-browse-btn" type="button" class="btn btn-secondary btn-sm">Browse File</button>
+
+        <div id="sign-file-pill" class="file-pill hidden">
+          <div class="file-pill-meta">
+            <span id="sign-file-name" class="file-pill-name"></span>
+            <span id="sign-file-size" class="file-pill-size"></span>
+          </div>
+          <span class="badge badge-blue">Selected</span>
+        </div>
+      </div>
+
+      <button id="rsa-sign-btn" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 16px;">
+        Generate Digital Signature
+      </button>
+    </form>
+
+    <div id="rsa-sign-result" class="result-box hidden"></div>
+  </section>
+
+  <!-- Verify Signature Card -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title-wrap">
+        <div class="card-icon green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div>
+          <h2 class="card-title">Verify Digital Signature</h2>
+          <p class="card-subtitle">Validate file authenticity with public key and signature</p>
+        </div>
+      </div>
+    </div>
+
+    <form id="rsa-verify-form">
+      <div class="form-group">
+        <label for="verify-key-select" class="form-label">RSA Key ID (or auto-detect from .sig file)</label>
+        <select id="verify-key-select" name="key_id" class="select">
+          <option value="">Auto-detect from .sig or select RSA key</option>
+        </select>
+      </div>
+
+      <div id="verify-dropzone" class="dropzone" tabindex="0">
+        <input id="verify-file-input" type="file" name="file" class="hidden" />
+        <div class="dropzone-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <p class="dropzone-title">Drop original file to verify</p>
+        <p class="dropzone-hint">Upload the exact file that was signed</p>
+        <button id="verify-browse-btn" type="button" class="btn btn-secondary btn-sm">Browse Original File</button>
+
+        <div id="verify-file-pill" class="file-pill hidden">
+          <div class="file-pill-meta">
+            <span id="verify-file-name" class="file-pill-name"></span>
+            <span id="verify-file-size" class="file-pill-size"></span>
+          </div>
+          <span class="badge badge-green">Target</span>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 16px;">
+        <label for="verify-sig-file" class="form-label">Upload .sig Signature File (Optional if pasting below)</label>
+        <input id="verify-sig-file" type="file" name="signature_file" accept=".sig,.txt,.json" class="input" />
+      </div>
+
+      <div class="form-group">
+        <label for="verify-sig-text" class="form-label">Or Paste Base64 Signature</label>
+        <textarea id="verify-sig-text" name="signature" class="textarea mono" placeholder="Paste Base64 RSA-PSS signature here..."></textarea>
+      </div>
+
+      <button id="rsa-verify-btn" type="submit" class="btn btn-primary" style="width: 100%;">
+        Verify Signature
+      </button>
+    </form>
+
+    <div id="rsa-verify-result" class="result-box hidden"></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/rsa.js') }}"></script>
+{% endblock %}

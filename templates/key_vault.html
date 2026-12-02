@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Secure Key Vault{% endblock %}
+{% block page_title %}Secure Key Vault{% endblock %}
+{% block page_subtitle %}Inspect encrypted key metadata. Raw AES keys and RSA private keys are never exposed.{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="toolbar">
+    <div class="filter-pills" role="group" aria-label="Filter keys by algorithm">
+      <button type="button" class="pill-btn active" data-filter="ALL">All Keys</button>
+      <button type="button" class="pill-btn" data-filter="AES">AES-256</button>
+      <button type="button" class="pill-btn" data-filter="RSA">RSA Pairs</button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="vault-search-input" type="search" class="input" placeholder="Search Key ID, label, fingerprint..." />
+      </div>
+      <button id="vault-refresh-btn" type="button" class="btn btn-secondary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Key ID</th>
+          <th>Key Type</th>
+          <th>Label / Fingerprint</th>
+          <th>Created (UTC)</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="vault-table-body">
+        <tr><td colspan="6" class="empty-state">Loading encrypted vault keys...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Public Key Modal -->
+<div id="pubkey-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-card" style="max-width: 620px;">
+    <h3 id="pubkey-modal-title" class="modal-title">RSA Public Key</h3>
+    <p class="modal-body" style="margin-bottom: 12px;">
+      Only the public key PEM and SHA-256 fingerprint are displayed. The private key remains wrapped at rest in SQLite.
+    </p>
+    <pre id="pubkey-modal-pem" class="code-display" style="margin-bottom: 16px; white-space: pre-wrap;"></pre>
+    <div class="modal-actions">
+      <button id="pubkey-copy-btn" type="button" class="btn btn-primary btn-sm">Copy Public Key</button>
+      <button id="pubkey-close-btn" type="button" class="btn btn-secondary btn-sm">Close</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vault.js') }}"></script>
+{% endblock %}
